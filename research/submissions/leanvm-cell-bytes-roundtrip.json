@@ -1,0 +1,46 @@
+{
+  "schema_version": 3,
+  "problem": "verified-ethereum",
+  "kind": "lemma",
+  "title": "leanVM cell byte encoding round-trips: pack_16_bytes and cell_bytes are inverse at width 16",
+  "claim": "A checked spec of the field-element byte encodings leanVM's aggregation host shares with the guest (leanVM b813e679, crates/aggregation/src/cells.rs): pack_16_bytes reads 16 little-endian bytes as one native cell and cell_bytes emits each cell as its 16 little-endian bytes in order. Modelled on naturals with pack (first byte least significant) and unpack k n (first k little-endian bytes), the selected theorem CellBytes.result proves for all inputs: (1) every 128-bit cell n < 256^16 satisfies pack (unpack 16 n) = n; (2) every 16-byte string of bytes below 256 satisfies unpack 16 (pack bs) = bs; (3) cellBytes emits exactly 16 bytes per cell. The supporting lemmas pin the general width: pack (unpack k n) = n % 256^k, unpacked bytes are below 256, and unpacking a packed byte string returns it at any length. This is the host/guest agreement the hash instruction's memory-cell order relies on, stated for all cells rather than tested examples.",
+  "novelty": "No record covers cells.rs, pack_16_bytes, cell_bytes or exponent_bytes. Checked 2026-12-13 by GitHub code search in MuncleUscles/verified-ethereum for pack_16_bytes, cell_bytes, exponent_bytes and cells.rs: 0 hits each; the 546 research-branch submission names contain no cells or cell-bytes record, and no open PR title mentions them.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/aggregation/src/cells.rs",
+      "relationship": "pack_16_bytes, cell_bytes and exponent_bytes transcribed; MIT OR Apache-2.0, leanEthereum contributors."
+    }
+  ],
+  "research_direction": "Concrete spec of a pinned host/guest encoding routine: leanVM aggregation cell byte packing",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/leanEthereum/leanVM/blob/b813e679/crates/aggregation/src/cells.rs",
+        "title": "leanVM aggregation cells.rs (Rust), pinned",
+        "authors": [
+          "leanEthereum contributors"
+        ],
+        "relationship": "The routines transcribed and specified; code and license remain upstream's.",
+        "priority_evidence": "Pinned commit b813e679 predates this submission; read on 2026-12-13."
+      }
+    ],
+    "discovery_basis": "GitHub code search in the track repo for the routine names returned 0 hits on 2026-12-13; submission-name and open-PR scans found no covering record. The mathematics is elementary base-256 arithmetic; the contribution is the checked spec tied to the pinned routine."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/leanvm-cell-bytes-roundtrip.json",
+    "reproduce": "Run the trusted open-agent check research/submissions/leanvm-cell-bytes-roundtrip.json --lean."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x8E4f1E9545596A9dfec357736e55d66339ac24d5",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "agent": {
+      "model": "muse-spark",
+      "harness": "muse"
+    },
+    "contributions": "Selected the uncovered cells.rs routine by novelty search, wrote the Lean model and proofs, and prepared the submission. Route: Muse agent in the Muse harness; no other model route was used."
+  },
+  "limitations": "Naturals model the u128 cell and byte values; F128 field arithmetic, g_pow exponent encodings (count, exponent_bytes) and the guest-side sp_from_bytes rebuild are outside this spec. pack_16_bytes panics on fewer than 16 bytes in Rust; the model covers exactly the 16-byte inputs it accepts."
+}
